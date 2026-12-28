@@ -17,6 +17,10 @@ input{background:transparent;color:inherit}
 input::placeholder{color:#c9cde0}
 button{background:#ffb4a2;color:#23304f;font-weight:600}
 button:disabled{opacity:.6}
+#dosya{border-radius:16px;font-size:.9rem}
+article{margin-top:20px;background:#2f3d63;border-radius:16px;padding:12px;overflow-wrap:anywhere}
+article img,article video{display:block;width:100%;border-radius:10px}
+article small{color:#c9cde0}
 [hidden]{display:none}
 </style>
 </head>
@@ -32,6 +36,12 @@ button:disabled{opacity:.6}
     <p id="kim"></p>
     <p id="haber" role="status"></p>
     <button id="durt" type="button">Dürt 👉</button>
+    <form id="paylas">
+      <input id="dosya" type="file" accept="image/*,video/*" required aria-label="Fotoğraf veya video">
+      <input id="metin" type="text" maxlength="200" placeholder="Ne yapıyorsun?">
+      <button>Paylaş</button>
+    </form>
+    <div id="liste"></div>
     <button id="bildirim" type="button">Bildirimleri aç</button>
     <button id="cikis" type="button">Çıkış yap</button>
   </section>
@@ -102,6 +112,96 @@ async function cikisYap() {
   await db.auth.signOut({ scope: 'local' });
 }
 
+const EN_BUYUK = 20 * 1024 * 1024;
+const VIDEO_UZANTI = { 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm' };
+
+// Fotoğrafı küçültür. Yeniden çizildiği için konum bilgisi de silinir.
+async function kucult(dosya) {
+  const resim = await createImageBitmap(dosya, { imageOrientation: 'from-image' });
+  const oran = Math.min(1, 1280 / Math.max(resim.width, resim.height));
+  const tuval = document.createElement('canvas');
+  tuval.width = Math.round(resim.width * oran);
+  tuval.height = Math.round(resim.height * oran);
+  tuval.getContext('2d').drawImage(resim, 0, 0, tuval.width, tuval.height);
+  return new Promise((tamam, olmadi) =>
+    tuval.toBlob(b => b ? tamam(b) : olmadi(new Error('Fotoğraf işlenemedi')), 'image/jpeg', 0.8));
+}
+
+async function paylas(e) {
+  e.preventDefault();
+  const dosya = $('dosya').files[0];
+  if (!dosya) return;
+  const dugme = e.target.querySelector('button');
+  dugme.disabled = true;
+  $('mesaj').textContent = 'Yükleniyor';
+  try {
+    let veri = dosya, uzanti = VIDEO_UZANTI[dosya.type];
+    if (dosya.type.startsWith('image/')) {
+      veri = await kucult(dosya);
+      uzanti = 'jpg';
+    }
+    if (!uzanti) throw new Error('Bu dosya türü desteklenmiyor');
+    if (veri.size > EN_BUYUK) throw new Error('Video 20 MB’tan büyük, daha kısa çek');
+    const yol = benimId + '/' + Date.now() + '.' + uzanti;
+    const yukleme = await db.storage.from('fotolar').upload(yol, veri, { contentType: veri.type });
+    if (yukleme.error) throw yukleme.error;
+    const kayit = await db.from('durumlar').insert({ foto_yolu: yol, metin: $('metin').value.trim() });
+    if (kayit.error) {
+      await db.storage.from('fotolar').remove([yol]);
+      throw kayit.error;
+    }
+    e.target.reset();
+    $('mesaj').textContent = 'Paylaşıldı';
+    await durumlariYukle();
+  } catch (hata) {
+    $('mesaj').textContent = 'Paylaşılamadı: ' + hata.message;
+  }
+  dugme.disabled = false;
+}
+
+let yuklemeSirasi = 0;
+async function durumlariYukle() {
+  const sira = ++yuklemeSirasi;
+  const { data, error } = await db.from('durumlar').select('*').order('zaman', { ascending: false }).limit(10);
+  if (error) { $('mesaj').textContent = 'Paylaşımlar alınamadı: ' + error.message; return; }
+  let linkler = [];
+  if (data.length) {
+    const sonuc = await db.storage.from('fotolar').createSignedUrls(data.map(d => d.foto_yolu), 3600);
+    linkler = sonuc.data || [];
+  }
+  if (sira !== yuklemeSirasi || !benimId) return;
+  $('liste').replaceChildren(...data.map(d => {
+    const kutu = document.createElement('article');
+    const video = !d.foto_yolu.endsWith('.jpg');
+    const medya = document.createElement(video ? 'video' : 'img');
+    if (video) { medya.controls = true; medya.playsInline = true; medya.preload = 'metadata'; }
+    else medya.alt = 'Paylaşılan fotoğraf';
+    medya.src = linkler.find(l => l.path === d.foto_yolu)?.signedUrl || '';
+    const yazi = document.createElement('p');
+    yazi.textContent = d.metin;
+    const alt = document.createElement('small');
+    alt.textContent = (d.gonderen === benimId ? 'Sen, ' : 'O, ') +
+      new Date(d.zaman).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+    kutu.append(medya, yazi, alt);
+    if (d.gonderen === benimId) {
+      const sil = document.createElement('button');
+      sil.type = 'button';
+      sil.textContent = 'Sil';
+      sil.onclick = () => durumSil(d);
+      kutu.append(sil);
+    }
+    return kutu;
+  }));
+}
+
+async function durumSil(d) {
+  if (!confirm('Bu paylaşım silinsin mi?')) return;
+  const depo = await db.storage.from('fotolar').remove([d.foto_yolu]);
+  const kayit = depo.error ? depo : await db.from('durumlar').delete().eq('id', d.id);
+  if (kayit.error) $('mesaj').textContent = 'Silinemedi: ' + kayit.error.message;
+  await durumlariYukle();
+}
+
 let benimId = null, kanal = null;
 
 function dinle(id) {
@@ -110,7 +210,9 @@ function dinle(id) {
   if (kanal) db.removeChannel(kanal);
   kanal = null;
   $('haber').textContent = '';
+  $('liste').replaceChildren();
   if (!id) return;
+  durumlariYukle();
   bildirimKontrol();
   kanal = db.channel('durtmeler')
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'durtmeler' }, olay => {
@@ -119,6 +221,7 @@ function dinle(id) {
       $('haber').textContent = 'Seni merak etti 👉 ' + saat;
       if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
     })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'durumlar' }, () => durumlariYukle())
     .subscribe(durum => {
       if (durum === 'CHANNEL_ERROR') $('mesaj').textContent = 'Canlı bağlantı kurulamadı';
     });
@@ -157,6 +260,10 @@ $('giris').addEventListener('submit', async e => {
   else $('sifre').value = '';
 });
 
+$('paylas').addEventListener('submit', paylas);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && benimId) durumlariYukle();
+});
 $('bildirim').addEventListener('click', bildirimAc);
 $('cikis').addEventListener('click', cikisYap);
 
