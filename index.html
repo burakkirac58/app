@@ -6,39 +6,46 @@
 <title>Biz</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-180.png">
-<meta name="theme-color" content="#23304f">
+<meta name="theme-color" content="#fbf6f3">
 <style>
-html,body{margin:0;background:#23304f}
-body{color:#fdf6ee;font:1rem/1.5 system-ui,sans-serif;color-scheme:dark}
+:root{--zemin:#fbf6f3;--kart:#fff;--yazi:#4a3f4f;--soluk:#7d7183;--ana:#96627f;--lila:#f0e7f3;--cizgi:#e6d8e2}
+html,body{margin:0;background:var(--zemin)}
+body{color:var(--yazi);font:1rem/1.5 system-ui,sans-serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-h1,h2{font-family:Georgia,serif;margin:0}
-input,button{width:100%;font:inherit;padding:13px 18px;border-radius:999px;border:2px solid #ffb4a2;margin-top:12px}
-input{background:transparent;color:inherit}
-input::placeholder{color:#c9cde0}
-button{background:#ffb4a2;color:#23304f;font-weight:600}
+h1,h2{font-family:Georgia,serif;margin:0;color:var(--ana)}
+input,button{width:100%;font:inherit;padding:13px 18px;border-radius:18px;border:1px solid var(--cizgi);margin-top:12px}
+input{background:var(--kart);color:inherit}
+input::placeholder{color:var(--soluk)}
+button{background:var(--ana);border-color:var(--ana);color:#fff;font-weight:600}
 button:disabled{opacity:.6}
-.ikincil{background:transparent;color:#ffb4a2}
+.ikincil{background:var(--lila);border-color:var(--lila);color:var(--ana)}
 #giris{max-width:320px;margin:0 auto;padding:25vh 24px 0;text-align:center}
 #giris h1{font-size:3rem}
 header,main{max-width:480px;margin:0 auto;padding:0 16px}
-header{position:sticky;top:0;z-index:2;background:#23304f;display:flex;justify-content:space-between;align-items:center;padding-top:calc(env(safe-area-inset-top) + 12px);padding-bottom:12px}
-header button{width:auto;margin:0;padding:8px 18px}
-main{padding-bottom:calc(env(safe-area-inset-bottom) + 160px)}
-#haber{text-align:center;color:#ffb4a2;margin:4px 0}
-.bos{text-align:center;color:#c9cde0;margin-top:20vh}
-article{margin-top:14px;background:#2f3d63;border-radius:20px;padding:10px;overflow-wrap:anywhere}
-article img,article video{display:block;width:100%;border-radius:14px}
+header{position:sticky;top:0;z-index:2;background:var(--zemin);display:flex;gap:12px;align-items:center;padding-top:calc(env(safe-area-inset-top) + 12px);padding-bottom:12px}
+header button{width:auto;margin:0;padding:8px 16px}
+header div{flex:1;line-height:1.2}
+header h1{font-size:1.4rem}
+header small{color:var(--soluk)}
+#ac{background:var(--lila);border-color:var(--lila);color:var(--ana);font-size:1.3rem;padding:6px 14px}
+main{padding-bottom:calc(env(safe-area-inset-bottom) + 130px)}
+#haber{text-align:center;color:var(--ana);margin:4px 0}
+.bos{text-align:center;color:var(--soluk);margin-top:20vh}
+article{margin-top:14px;background:var(--kart);border-radius:24px;padding:10px;box-shadow:0 6px 20px #96627f1f;overflow-wrap:anywhere}
+article img,article video{display:block;width:100%;border-radius:16px}
 article p{margin:8px 6px 0}
-article small{color:#c9cde0;margin:0 6px}
-article button{width:auto;float:right;margin:0;padding:2px 14px;border-width:1px;background:transparent;color:#ffb4a2}
-#arti{position:fixed;right:max(16px,calc(50% - 224px));bottom:calc(env(safe-area-inset-bottom) + 76px);width:60px;height:60px;padding:0;font-size:2rem;box-shadow:0 4px 14px #0008}
-#panel{position:fixed;left:0;right:0;bottom:0;z-index:4;max-width:480px;margin:0 auto;background:#2f3d63;border-radius:24px 24px 0 0;padding:12px 16px calc(env(safe-area-inset-bottom) + 16px);box-shadow:0 -8px 30px #0009}
-#dosya{border-radius:16px;font-size:.9rem}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:3;display:flex;background:#1b2540;padding-bottom:env(safe-area-inset-bottom)}
-nav button{margin:0;border:0;border-radius:0;background:transparent;color:#c9cde0;padding:10px 0;font-size:.85rem;font-weight:400}
-nav button[aria-current]{color:#ffb4a2;font-weight:700}
-#mesaj{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 148px);z-index:5;margin:0;background:#fdf6ee;color:#23304f;padding:8px 16px;border-radius:999px;width:max-content;max-width:90vw;text-align:center}
+article small{color:var(--soluk);margin:0 6px}
+article button{width:auto;float:right;margin:0;padding:2px 14px;background:var(--lila);border-color:var(--lila);color:var(--ana)}
+#arti{position:fixed;right:max(16px,calc(50% - 224px));bottom:calc(env(safe-area-inset-bottom) + 20px);width:60px;height:60px;border-radius:50%;padding:0;font-size:2rem;box-shadow:0 6px 18px #96627f66}
+#panel{position:fixed;left:0;right:0;bottom:0;z-index:4;max-width:480px;margin:0 auto;background:var(--zemin);border-radius:28px 28px 0 0;padding:12px 16px calc(env(safe-area-inset-bottom) + 16px);box-shadow:0 -8px 30px #4a3f4f33}
+#dosya{font-size:.9rem}
+#perde{position:fixed;inset:0;z-index:5;background:#4a3f4f66}
+nav{position:fixed;top:0;bottom:0;left:0;z-index:6;width:min(80vw,300px);overflow-y:auto;background:var(--zemin);border-radius:0 28px 28px 0;padding:calc(env(safe-area-inset-top) + 20px) 14px calc(env(safe-area-inset-bottom) + 20px);box-shadow:8px 0 30px #4a3f4f33}
+nav h2{padding:0 14px}
+nav button{display:block;text-align:left;background:transparent;border-color:transparent;color:var(--yazi);font-weight:500;margin-top:6px}
+nav button[aria-current]{background:var(--lila);color:var(--ana);font-weight:700}
+#mesaj{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 92px);z-index:7;margin:0;background:var(--yazi);color:#fff;padding:8px 16px;border-radius:999px;width:max-content;max-width:90vw;text-align:center}
 #mesaj:empty{display:none}
 </style>
 </head>
@@ -50,12 +57,18 @@ nav button[aria-current]{color:#ffb4a2;font-weight:700}
   <button>Giriş yap</button>
 </form>
 <div id="ev" hidden>
-  <header><h1 id="baslik">Biz</h1><button id="durt" type="button">Dürt 👉</button></header>
+  <header>
+    <button id="ac" type="button" aria-label="Menüyü aç">☰</button>
+    <div><h1 id="baslik">Biz</h1><small id="sayfa">Anlar</small></div>
+    <button id="durt" type="button">Dürt 👉</button>
+  </header>
   <main>
     <p id="haber" role="status"></p>
     <section data-sekme="akis"><div id="liste"></div></section>
-    <section data-sekme="takvim" hidden><p class="bos">Önemli günleriniz yakında burada.</p></section>
-    <section data-sekme="notlar" hidden><p class="bos">Duygu notlarınız yakında burada.</p></section>
+    <section data-sekme="takvim" hidden><p class="bos">📅 Önemli günleriniz yakında burada.</p></section>
+    <section data-sekme="sohbet" hidden><p class="bos">💬 Sohbet yakında burada.</p></section>
+    <section data-sekme="dilek" hidden><p class="bos">🎁 Dilek kutunuz yakında burada.</p></section>
+    <section data-sekme="dikkat" hidden><p class="bos">📌 Dikkat edilmesi gerekenler yakında burada.</p></section>
     <section data-sekme="ayarlar" hidden>
       <form id="profil">
         <h2>Adın</h2>
@@ -76,11 +89,15 @@ nav button[aria-current]{color:#ffb4a2;font-weight:700}
       <button id="vazgec" type="button" class="ikincil">Vazgeç</button>
     </div>
   </form>
-  <nav>
-    <button type="button" data-git="akis" aria-current="page">Akış</button>
-    <button type="button" data-git="takvim">Takvim</button>
-    <button type="button" data-git="notlar">Notlar</button>
-    <button type="button" data-git="ayarlar">Ayarlar</button>
+  <div id="perde" hidden></div>
+  <nav id="menu" hidden>
+    <h2>Biz</h2>
+    <button type="button" data-git="akis" aria-current="page">📸 Anlar</button>
+    <button type="button" data-git="takvim">📅 Takvim</button>
+    <button type="button" data-git="sohbet">💬 Sohbet</button>
+    <button type="button" data-git="dilek">🎁 Dilek kutusu</button>
+    <button type="button" data-git="dikkat">📌 Dikkat edilmesi gerekenler</button>
+    <button type="button" data-git="ayarlar">⚙️ Ayarlar</button>
   </nav>
 </div>
 <p id="mesaj" role="status">Yükleniyor</p>
@@ -257,7 +274,13 @@ async function profilleriYukle() {
   $('baslik').textContent = onunAdi || 'Biz';
 }
 
+function menu(acik) {
+  $('menu').hidden = $('perde').hidden = !acik;
+}
+
 function sekmeAc(ad) {
+  menu(false);
+  $('sayfa').textContent = document.querySelector(`[data-git="${ad}"]`).textContent.replace(/^\S+ /, '');
   document.querySelectorAll('[data-sekme]').forEach(b => b.hidden = b.dataset.sekme !== ad);
   document.querySelectorAll('[data-git]').forEach(d =>
     d.dataset.git === ad ? d.setAttribute('aria-current', 'page') : d.removeAttribute('aria-current'));
@@ -326,6 +349,8 @@ $('giris').addEventListener('submit', async e => {
 
 $('paylas').addEventListener('submit', paylas);
 $('arti').addEventListener('click', () => $('paylas').hidden = false);
+$('ac').addEventListener('click', () => menu(true));
+$('perde').addEventListener('click', () => menu(false));
 $('vazgec').addEventListener('click', () => $('paylas').hidden = true);
 document.querySelectorAll('[data-git]').forEach(d => d.onclick = () => sekmeAc(d.dataset.git));
 $('profil').addEventListener('submit', async e => {
