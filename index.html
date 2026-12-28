@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Biz</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<meta name="theme-color" content="#23304f">
+<style>
+html,body{height:100%;margin:0}
+body{background:#23304f;color:#fdf6ee;font-family:system-ui,sans-serif;display:grid;place-items:center;text-align:center;padding:env(safe-area-inset-top) 24px env(safe-area-inset-bottom);box-sizing:border-box}
+h1{font-family:Georgia,serif;font-size:3rem;margin:0 0 12px}
+p{line-height:1.5;max-width:30ch;margin:12px auto}
+#durum{border:2px solid #ffb4a2;border-radius:999px;padding:10px 18px;display:inline-block}
+</style>
+</head>
+<body>
+<main>
+  <h1>Merhaba</h1>
+  <p>Burası sadece ikimizin.</p>
+  <p id="durum">Kontrol ediliyor</p>
+</main>
+<script>
+const kurulu = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+document.getElementById('durum').textContent = kurulu ? 'Uygulama olarak açıldı ✓' : 'Tarayıcıdasın, ana ekrana ekle';
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
+</script>
+</body>
+</html>
