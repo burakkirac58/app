@@ -30,6 +30,8 @@ button:disabled{opacity:.6}
   </form>
   <section id="ev" hidden>
     <p id="kim"></p>
+    <p id="haber" role="status"></p>
+    <button id="durt" type="button">Dürt 👉</button>
     <button id="cikis" type="button">Çıkış yap</button>
   </section>
   <p id="mesaj" role="status">Yükleniyor</p>
@@ -42,13 +44,44 @@ const db = supabase.createClient(
 );
 const $ = id => document.getElementById(id);
 
+let benimId = null, kanal = null;
+
+function dinle(id) {
+  if (id === benimId) return;
+  benimId = id;
+  if (kanal) db.removeChannel(kanal);
+  kanal = null;
+  $('haber').textContent = '';
+  if (!id) return;
+  kanal = db.channel('durtmeler')
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'durtmeler' }, olay => {
+      if (olay.new.gonderen === benimId) return;
+      const saat = new Date(olay.new.zaman).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      $('haber').textContent = 'Seni merak etti 👉 ' + saat;
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    })
+    .subscribe(durum => {
+      if (durum === 'CHANNEL_ERROR') $('mesaj').textContent = 'Canlı bağlantı kurulamadı';
+    });
+}
+
 function goster(oturum) {
   $('giris').hidden = !!oturum;
   $('ev').hidden = !oturum;
   $('kim').textContent = oturum ? 'Giriş yapan: ' + oturum.user.email : '';
   $('mesaj').textContent = '';
 }
-db.auth.onAuthStateChange((olay, oturum) => goster(oturum));
+db.auth.onAuthStateChange((olay, oturum) => {
+  goster(oturum);
+  setTimeout(() => dinle(oturum ? oturum.user.id : null), 0);
+});
+
+$('durt').addEventListener('click', async () => {
+  $('durt').disabled = true;
+  const { error } = await db.from('durtmeler').insert({});
+  $('mesaj').textContent = error ? 'Dürtme gitmedi: ' + error.message : 'Dürtme gönderildi';
+  setTimeout(() => $('durt').disabled = false, 3000);
+});
 
 $('giris').addEventListener('submit', async e => {
   e.preventDefault();
