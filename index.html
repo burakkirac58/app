@@ -32,6 +32,7 @@ button:disabled{opacity:.6}
     <p id="kim"></p>
     <p id="haber" role="status"></p>
     <button id="durt" type="button">Dürt 👉</button>
+    <button id="bildirim" type="button">Bildirimleri aç</button>
     <button id="cikis" type="button">Çıkış yap</button>
   </section>
   <p id="mesaj" role="status">Yükleniyor</p>
@@ -44,6 +45,63 @@ const db = supabase.createClient(
 );
 const $ = id => document.getElementById(id);
 
+const VAPID = 'BMiVyJyNG-190TIW9WZ_P7VOvBKw4TGOSKWAnWEHdMtrzqMekzxrTiqkHnpVjeb0Hyn95P8b8bGaKwxIv9re6es';
+const pushVar = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+
+function baytlar(metin) {
+  const b64 = metin.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - metin.length % 4) % 4);
+  return Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+}
+
+function bildirimDurumu(acik) {
+  $('bildirim').disabled = acik;
+  $('bildirim').textContent = acik ? 'Bildirimler açık ✓' : 'Bildirimleri aç';
+}
+
+async function abonelikKaydet(abone) {
+  const { error } = await db.from('abonelikler').upsert({ endpoint: abone.endpoint, abonelik: abone.toJSON() });
+  bildirimDurumu(!error);
+  if (error) $('mesaj').textContent = 'Cihaz kaydedilemedi: ' + error.message;
+}
+
+async function bildirimKontrol() {
+  bildirimDurumu(false);
+  if (!pushVar || Notification.permission !== 'granted') return;
+  const kayit = await navigator.serviceWorker.ready;
+  const abone = await kayit.pushManager.getSubscription();
+  if (abone) await abonelikKaydet(abone);
+}
+
+async function bildirimAc() {
+  if (!pushVar) {
+    $('mesaj').textContent = 'Önce uygulamayı ana ekrana ekle, sonra oradan aç';
+    return;
+  }
+  try {
+    if (await Notification.requestPermission() !== 'granted') {
+      $('mesaj').textContent = 'Bildirim izni verilmedi. Telefon ayarlarından açabilirsin';
+      return;
+    }
+    const kayit = await navigator.serviceWorker.ready;
+    const abone = await kayit.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: baytlar(VAPID) });
+    await abonelikKaydet(abone);
+  } catch (hata) {
+    $('mesaj').textContent = 'Bildirim açılamadı: ' + hata.message;
+  }
+}
+
+async function cikisYap() {
+  if (pushVar) {
+    const kayit = await navigator.serviceWorker.ready;
+    const abone = await kayit.pushManager.getSubscription();
+    if (abone) {
+      await db.from('abonelikler').delete().eq('endpoint', abone.endpoint);
+      await abone.unsubscribe();
+    }
+  }
+  await db.auth.signOut({ scope: 'local' });
+}
+
 let benimId = null, kanal = null;
 
 function dinle(id) {
@@ -53,6 +111,7 @@ function dinle(id) {
   kanal = null;
   $('haber').textContent = '';
   if (!id) return;
+  bildirimKontrol();
   kanal = db.channel('durtmeler')
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'durtmeler' }, olay => {
       if (olay.new.gonderen === benimId) return;
@@ -80,6 +139,10 @@ $('durt').addEventListener('click', async () => {
   $('durt').disabled = true;
   const { error } = await db.from('durtmeler').insert({});
   $('mesaj').textContent = error ? 'Dürtme gitmedi: ' + error.message : 'Dürtme gönderildi';
+  if (!error) {
+    const sonuc = await db.functions.invoke('durt-bildir');
+    if (sonuc.error) $('mesaj').textContent = 'Dürtme kaydedildi ama bildirim gitmedi';
+  }
   setTimeout(() => $('durt').disabled = false, 3000);
 });
 
@@ -94,7 +157,8 @@ $('giris').addEventListener('submit', async e => {
   else $('sifre').value = '';
 });
 
-$('cikis').addEventListener('click', () => db.auth.signOut({ scope: 'local' }));
+$('bildirim').addEventListener('click', bildirimAc);
+$('cikis').addEventListener('click', cikisYap);
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
 </script>
