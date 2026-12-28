@@ -8,22 +8,61 @@
 <link rel="apple-touch-icon" href="./icon-180.png">
 <meta name="theme-color" content="#23304f">
 <style>
-html,body{height:100%;margin:0}
-body{background:#23304f;color:#fdf6ee;font-family:system-ui,sans-serif;display:grid;place-items:center;text-align:center;padding:env(safe-area-inset-top) 24px env(safe-area-inset-bottom);box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{min-height:100vh;background:#23304f;color:#fdf6ee;font:1rem/1.5 system-ui,sans-serif;display:grid;place-items:center;text-align:center;padding:env(safe-area-inset-top) 24px env(safe-area-inset-bottom);box-sizing:border-box}
+main{width:100%;max-width:320px}
 h1{font-family:Georgia,serif;font-size:3rem;margin:0 0 12px}
-p{line-height:1.5;max-width:30ch;margin:12px auto}
-#durum{border:2px solid #ffb4a2;border-radius:999px;padding:10px 18px;display:inline-block}
+input,button{box-sizing:border-box;width:100%;font:inherit;padding:14px 18px;border-radius:999px;margin-top:12px;border:2px solid #ffb4a2}
+input{background:transparent;color:inherit}
+input::placeholder{color:#c9cde0}
+button{background:#ffb4a2;color:#23304f;font-weight:600}
+button:disabled{opacity:.6}
+[hidden]{display:none}
 </style>
 </head>
 <body>
 <main>
-  <h1>Merhaba</h1>
-  <p>Burası sadece ikimizin.</p>
-  <p id="durum">Kontrol ediliyor</p>
+  <h1>Biz</h1>
+  <form id="giris" hidden>
+    <input id="mail" type="email" placeholder="E-posta" autocomplete="username" required>
+    <input id="sifre" type="password" placeholder="Şifre" autocomplete="current-password" required>
+    <button>Giriş yap</button>
+  </form>
+  <section id="ev" hidden>
+    <p id="kim"></p>
+    <button id="cikis" type="button">Çıkış yap</button>
+  </section>
+  <p id="mesaj" role="status">Yükleniyor</p>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script>
-const kurulu = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-document.getElementById('durum').textContent = kurulu ? 'Uygulama olarak açıldı ✓' : 'Tarayıcıdasın, ana ekrana ekle';
+const db = supabase.createClient(
+  'https://vnirgqmbjxiobbotoajz.supabase.co',
+  'sb_publishable_MGp5oFTLI3oYL52Xeomlvw_ffFhfZKM'
+);
+const $ = id => document.getElementById(id);
+
+function goster(oturum) {
+  $('giris').hidden = !!oturum;
+  $('ev').hidden = !oturum;
+  $('kim').textContent = oturum ? 'Giriş yapan: ' + oturum.user.email : '';
+  $('mesaj').textContent = '';
+}
+db.auth.onAuthStateChange((olay, oturum) => goster(oturum));
+
+$('giris').addEventListener('submit', async e => {
+  e.preventDefault();
+  const dugme = e.target.querySelector('button');
+  dugme.disabled = true;
+  $('mesaj').textContent = 'Giriş yapılıyor';
+  const { error } = await db.auth.signInWithPassword({ email: $('mail').value.trim(), password: $('sifre').value });
+  dugme.disabled = false;
+  if (error) $('mesaj').textContent = 'Giriş olmadı: ' + error.message;
+  else $('sifre').value = '';
+});
+
+$('cikis').addEventListener('click', () => db.auth.signOut({ scope: 'local' }));
+
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
 </script>
 </body>
