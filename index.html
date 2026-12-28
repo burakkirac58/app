@@ -151,7 +151,8 @@ async function paylas(e) {
       throw kayit.error;
     }
     e.target.reset();
-    $('mesaj').textContent = 'Paylaşıldı';
+    const bildirim = await db.functions.invoke('durt-bildir', { body: { tur: 'durum' } });
+    $('mesaj').textContent = bildirim.error ? 'Paylaşıldı ama bildirim gitmedi' : 'Paylaşıldı';
     await durumlariYukle();
   } catch (hata) {
     $('mesaj').textContent = 'Paylaşılamadı: ' + hata.message;
