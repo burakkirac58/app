@@ -57,6 +57,10 @@ article{margin-top:16px;border:1px solid var(--cizgi);padding:12px;box-shadow:0 
 #arti{right:max(20px,calc(50% - 220px));bottom:calc(env(safe-area-inset-bottom) + 78px);width:52px;height:52px;font-size:1.7rem;box-shadow:0 5px 16px #52746045;z-index:3}#panel{background:var(--kart);padding:22px 20px calc(env(safe-area-inset-bottom) + 22px)}#panel:before{content:'Yeni bir an paylaş';font:600 1.35rem Georgia,serif;color:var(--ana)}#perde{background:#263a3266}
 #alt{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:flex;justify-content:space-around;background:var(--kart);border-top:1px solid var(--cizgi);padding:7px 6px calc(env(safe-area-inset-bottom) + 7px);z-index:2}#alt button{width:auto;flex:1;background:transparent;color:var(--soluk);border:0;margin:0;padding:7px 2px;font-size:.65rem;font-weight:500;border-radius:12px}#alt button span{display:block;font-size:1.2rem;line-height:1.4}#alt button[aria-current]{background:var(--lila);color:var(--ana);font-weight:700}
 nav{background:var(--kart)}#mesaj{bottom:calc(env(safe-area-inset-bottom) + 132px)}
+/* Alt gezinme eski yan menü kurallarından bağımsız */
+#alt{top:auto;right:auto;height:auto;min-height:64px;overflow:visible;border-radius:0 0 24px 24px;box-shadow:none;align-items:center}
+#alt button{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:48px}
+#menu{top:0;bottom:0}
 </style>
 </head>
 <body>
