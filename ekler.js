@@ -173,3 +173,64 @@ async function sayac() {
 db.auth.onAuthStateChange((olay, oturum) => { if (oturum) setTimeout(sayac, 0); else kart.innerHTML = ilk; });
 document.querySelectorAll('[data-git="akis"]').forEach(b => b.addEventListener('click', sayac));
 })();
+
+// Sohbet arka planı (yalnızca bu telefonda) ve derli toplu ekleme formları
+(() => {
+const sahne = (gok, gunes, deniz, kaya) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 844' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'>${gok.map((c, i) => `<stop offset='${i / (gok.length - 1)}' stop-color='${c}'/>`).join('')}</linearGradient></defs><rect width='390' height='600' fill='url(#g)'/><circle cx='265' cy='545' r='46' fill='${gunes}'/><path d='M0 590h390v254H0z' fill='${deniz}'/><path d='M225 610h80M240 632h52M252 654h28' stroke='${gunes}' stroke-width='4' opacity='.6'/><path d='M0 700l70-35 60 28 70 60 90 5 100-45v131H0z' fill='${kaya}'/></svg>`)}") center/cover`;
+const planlar = {
+  'Gün batımı': sahne(['#2a2244', '#7d4f70', '#e59a78'], '#ffd3a1', '#3d2a47', '#150f19'),
+  'Gece': sahne(['#070b1d', '#16244a', '#3c5a86'], '#eef3ff', '#101d38', '#070b14'),
+  'Şafak': sahne(['#3b3f6b', '#b98aa5', '#ffd7b0'], '#fff0cf', '#5b5578', '#241f33'),
+  'Orman': sahne(['#0d1a18', '#284a40', '#8fae8a'], '#f4e3b0', '#1b312b', '#0a1210'),
+  'Gül kurusu': 'linear-gradient(#6d4553,#2b1c26)',
+  'Sade': '#181319'
+};
+const oku = () => { try { return localStorage.getItem('duvar'); } catch { return null; } };
+const sohbet = document.querySelector('[data-sekme="sohbet"]');
+const kat = document.createElement('div'); kat.id = 'duvarkat'; sohbet.prepend(kat);
+const uygula = v => {
+  const foto = v?.startsWith('data:image/');
+  kat.style.background = foto ? `url("${v}") center/cover` : (planlar[v] || planlar['Gün batımı']);
+};
+uygula(oku());
+
+const s = document.createElement('style'); s.textContent = `
+#duvarkat{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,450px);z-index:0}
+#duvarkat:after{content:"";position:absolute;inset:0;background:#0f0a1266}
+[data-sekme="sohbet"]:not([hidden]){background:none}[data-sekme="sohbet"] .ek{position:relative;z-index:1}
+#ev header{position:sticky;top:0;z-index:4}#alt{z-index:4}
+#duvarsec{margin:0 8px 0 auto;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;background:#ffffff14;color:#f6e6f1;font-size:1.3rem}
+#panel2{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,450px);box-sizing:border-box;z-index:12;background:#231b2bfa;border-radius:26px 26px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);display:grid;grid-template-columns:repeat(3,1fr);gap:10px;box-shadow:0 -10px 40px #000a}
+#panel2[hidden]{display:none}#panel2 button,#panel2 label{margin:0;width:100%;border-radius:16px;color:#fff;font-weight:700;font-size:.78rem}
+#panel2 button.ornek{height:130px;display:flex;align-items:flex-end;justify-content:center;text-shadow:0 1px 4px #000;border:2px solid #ffffff22}
+#panel2 label{grid-column:1/-1;background:#8e6189;padding:14px;text-align:center;box-sizing:border-box}
+.ek form[hidden]{display:none}.ek .yeni{margin:0;border-radius:27px;min-height:52px;background:#c99ad6;color:#1d1322;font-weight:700}
+.ek .k{border:1px solid #ffffff14;box-shadow:0 8px 20px #0003}`;
+document.head.append(s);
+
+const panel = document.createElement('div'); panel.id = 'panel2'; panel.hidden = true;
+const sec = v => { uygula(v); try { localStorage.setItem('duvar', v); } catch { document.getElementById('mesaj').textContent = 'Arka plan kaydedilemedi'; } panel.hidden = true; };
+for (const [ad, bg] of Object.entries(planlar)) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'ornek'; b.textContent = ad; b.style.background = bg; b.onclick = () => sec(ad); panel.append(b);
+}
+const etiket = document.createElement('label'), dosya = document.createElement('input');
+dosya.type = 'file'; dosya.accept = 'image/*'; dosya.hidden = true; etiket.append('Galeriden fotoğraf seç', dosya); panel.append(etiket);
+dosya.onchange = async () => {
+  const f = dosya.files[0]; if (!f) return;
+  const blob = await kucult(f), r = new FileReader();
+  r.onload = () => sec(r.result); r.readAsDataURL(blob); dosya.value = '';
+};
+document.body.append(panel);
+const dugme = document.createElement('button'); dugme.type = 'button'; dugme.id = 'duvarsec'; dugme.textContent = '⋮'; dugme.hidden = true;
+dugme.setAttribute('aria-label', 'Arka planı değiştir'); dugme.onclick = () => panel.hidden = !panel.hidden;
+document.getElementById('durt').before(dugme);
+
+for (const form of document.querySelectorAll('.ek form')) {
+  if (form.closest('[data-sekme="sohbet"]')) continue;
+  const ac = document.createElement('button'); ac.type = 'button'; ac.className = 'yeni'; ac.textContent = '+ Yeni ekle';
+  ac.onclick = () => { form.hidden = !form.hidden; ac.textContent = form.hidden ? '+ Yeni ekle' : 'Kapat'; };
+  form.hidden = true; form.before(ac);
+}
+const onceki = sekmeAc;
+sekmeAc = ad => { onceki(ad); dugme.hidden = ad !== 'sohbet'; panel.hidden = true; };
+})();
