@@ -74,6 +74,10 @@ async function yukle(ad) {
       : kimden(k) + ' · ' + yaz(new Date(k.zaman)))));
   }
   if (!cocuk.length) cocuk.push(el('p', 'bos', 'Henüz bir şey yok.'));
+  if (ad === 'sohbet') for (let i = data.length - 1; i >= 0; i--) {
+    const g = yaz(new Date(data[i].zaman));
+    if (!i || g !== yaz(new Date(data[i - 1].zaman))) cocuk.splice(i, 0, el('div', 'gunayrac', g));
+  }
   kutu.replaceChildren(...cocuk);
   if (ad === 'sohbet') { bolum('sohbet').querySelector('form').style.bottom = $('alt').offsetHeight + 'px'; window.scrollTo(0, document.body.scrollHeight); }
 }
@@ -130,4 +134,42 @@ sekmeAc = ad => {
 
 db.channel('kayitlar').on('postgres_changes', { event: '*', schema: 'public', table: 'kayitlar' }, () => { if (benimId && ayar[acik]) yukle(acik); }).subscribe();
 db.auth.onAuthStateChange(olay => { if (olay === 'SIGNED_OUT') document.querySelectorAll('.liste2').forEach(l => l.replaceChildren()); });
+})();
+
+// Görünüm
+(() => {
+const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const ikon = { akis: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', sohbet: 'M4 11a8 7 0 1 1 4 6l-4 2 1-4z', galeri: 'M4 5h16v14H4zM4 17l5-6 4 5 3-3 4 4', takvim: 'M5 6h14v14H5zM5 10h14M9 4v4M15 4v4', dilek: 'M4 9h16v4H4zM6 13v7h12v-7M12 9v11M12 9C6 8 8 2 12 9c4-7 6-1 0 0', dikkat: 'M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11zM12 8v4M10 10h4', gunluk: 'M7 4h12v16H7zM5 6v14M10 9h6M10 13h6', ayarlar: 'M4 7h16M4 17h16M15 4v6M9 14v6' };
+document.querySelectorAll('[data-git]').forEach(b => { const s = b.querySelector('span'); if (s && ikon[b.dataset.git]) s.innerHTML = svg(ikon[b.dataset.git]); });
+document.getElementById('durt').innerHTML = svg('M8 13V5a1.500 1.500 0 0 1 3 0v6-1a1.500 1.500 0 0 1 3 0v2a1.500 1.500 0 0 1 3 0v3c0 4-2 6-5 6s-4-1-7-6c-1-2 1-3 3-1') + 'Dürt';
+const s = document.createElement('style'); s.textContent = `
+svg{stroke-linecap:round;stroke-linejoin:round}[data-git] svg,#durt svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6}[data-git] span{display:flex;justify-content:center;margin-bottom:5px}
+html body{background:#181319}#ev{max-width:450px;margin:0 auto;min-height:100dvh;background:linear-gradient(#2c2438,#4a3444 220px,#181319 480px)}
+#ev header{display:flex;justify-content:space-between;align-items:center;background:#2c2438f2;padding-top:calc(env(safe-area-inset-top) + 12px)}
+#durt{display:flex;gap:6px;align-items:center;width:auto;margin:0;border-radius:24px;background:#ffffff14;border:1px solid #ffffff2b}
+.hizli button{color:#f6e6f1;background:linear-gradient(#ffffff1c,#ffffff0d)}
+#alt{box-shadow:0 -8px 24px #0006}#alt button{font-size:.72rem}
+.hos{position:relative;overflow:hidden;min-height:170px;border-radius:26px;background:linear-gradient(#5d4668,#c98474 62%,#4a3450 62.5%,#241a29)}
+.hos:before{content:"";position:absolute;right:66px;top:76px;width:34px;height:34px;border-radius:50%;background:#ffd2a3;box-shadow:0 0 34px #ffb98a}
+.hos:after{display:none}.hos>*{position:relative}.hos .sayac{display:block;font-size:3rem;font-weight:700;line-height:1.1;color:#fff}
+[data-sekme="sohbet"]:not([hidden]){display:block;min-height:70dvh;margin:0 -16px;padding:8px 12px;background:radial-gradient(#ffffff0e 1.5px,#0000 2px) 0 0/22px 22px,#1d1822}
+[data-sekme="sohbet"] form{background:#231b2b}[data-sekme="sohbet"] form input{flex:1;min-width:0}
+[data-sekme="sohbet"] form button{flex:none;width:52px;height:52px;padding:0;border-radius:50%;font-size:0}
+[data-sekme="sohbet"] form button:after{content:"➤";font-size:1.2rem}
+.sohbet .k{box-shadow:0 1px 2px #0006;font-size:.95rem}
+.gunayrac{align-self:center;background:#0007;border-radius:8px;padding:3px 12px;font-size:.72rem}`;
+document.head.append(s);
+
+// Ana sayfa kartı: en yakın özel güne kalan süre
+const kart = document.querySelector('.hos'), ilk = kart.innerHTML;
+async function sayac() {
+  const { data } = await db.from('kayitlar').select('baslik,tarih').eq('tur', 'takvim').not('tarih', 'is', null);
+  if (!data?.length) { kart.innerHTML = ilk; return; }
+  const bugun = new Date(); bugun.setHours(0, 0, 0, 0);
+  const [en] = data.map(k => { const d = new Date(k.tarih + 'T00:00'); while (d < bugun) d.setFullYear(d.getFullYear() + 1); return { ad: k.baslik, n: Math.round((d - bugun) / 864e5) }; }).sort((a, b) => a.n - b.n);
+  const yap = (t, m, c) => { const e = document.createElement(t); e.textContent = m; if (c) e.className = c; return e; };
+  kart.replaceChildren(yap('small', 'En yakın özel gün'), yap('span', en.n + ' gün', 'sayac'), yap('p', en.ad));
+}
+db.auth.onAuthStateChange((olay, oturum) => { if (oturum) setTimeout(sayac, 0); else kart.innerHTML = ilk; });
+document.querySelectorAll('[data-git="akis"]').forEach(b => b.addEventListener('click', sayac));
 })();
