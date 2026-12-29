@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Biz</title>
+<title>Bir Elim Sende</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-180.png">
-<meta name="theme-color" content="#fbf6f3">
+<meta name="theme-color" content="#2c2438">
 <style>
 :root{--zemin:#fbf6f3;--kart:#fff;--yazi:#4a3f4f;--soluk:#7d7183;--ana:#96627f;--lila:#f0e7f3;--cizgi:#e6d8e2}
 html,body{margin:0;background:var(--zemin)}
@@ -44,7 +44,7 @@ article button{width:auto;float:right;margin:0;padding:2px 14px;background:var(-
 
 :root{--zemin:#f6f7f1;--kart:#fffefa;--yazi:#273b32;--soluk:#748177;--ana:#527460;--lila:#e4ecdf;--cizgi:#e4e8dc}
 body{letter-spacing:-.015em} button{cursor:pointer} h1,h2{letter-spacing:-.04em} button:focus-visible,input:focus-visible{outline:2px solid var(--ana);outline-offset:3px}
-#giris{padding-top:20vh} #giris h1{font-size:4rem} #giris:before{content:'Birlikte, küçük anlarda.';display:block;color:var(--soluk);font-size:.85rem;letter-spacing:.12em;text-transform:uppercase}
+#giris{padding-top:20vh} #giris h1{font-size:2.6rem} #giris:before{content:'Birlikte, küçük anlarda.';display:block;color:var(--soluk);font-size:.85rem;letter-spacing:.12em;text-transform:uppercase}
 header{background:rgba(246,247,241,.94);backdrop-filter:blur(16px);padding:calc(env(safe-area-inset-top) + 18px) 20px 16px}header h1{font-size:1.55rem}header small{font-size:.75rem}#durt{background:var(--lila);color:var(--ana);border:0;font-size:.85rem}
 main{padding:0 20px calc(env(safe-area-inset-bottom) + 150px)}.hos{padding:25px 22px;margin:8px 0 26px;border-radius:28px;background:linear-gradient(130deg,#e4ecdf,#f0eee0);position:relative;overflow:hidden}.hos:after{content:'✳';position:absolute;right:12px;bottom:-42px;font-size:150px;color:#55776112;line-height:1}.hos small{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ana)}.hos h2{font-size:1.8rem;line-height:1.15;margin:9px 0}.hos p{margin:0;color:var(--soluk);font-size:.85rem}.bolum{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.bolum h2{font-size:1.35rem}.bolum span{font-size:.75rem;color:var(--soluk)}
 article{margin-top:16px;border:1px solid var(--cizgi);padding:12px;box-shadow:0 8px 26px #435d4210;border-radius:24px}article img,article video{aspect-ratio:4/3;object-fit:cover;background:var(--lila);border-radius:17px}article p{margin:12px 4px 4px}article small{margin:0 4px;font-size:.75rem}article button{font-size:.75rem;padding:4px 12px}.bos{margin-top:10vh;padding:24px;text-align:center;background:var(--kart);border:1px dashed var(--cizgi);border-radius:22px}
@@ -53,27 +53,75 @@ article{margin-top:16px;border:1px solid var(--cizgi);padding:12px;box-shadow:0 
 /* Alt gezinme eski yan menü kurallarından bağımsız */
 #alt{top:auto;right:auto;height:auto;min-height:64px;overflow:visible;border-radius:0 0 24px 24px;box-shadow:none;align-items:center}
 #alt button{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:48px}
+
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@500;700&family=Patrick+Hand&display=swap');
+:root{--zemin:#181319;--kart:#2b2330;--yazi:#f6e6f1;--soluk:#b3a5b6;--ana:#8e6189;--lila:#ffffff17;--cizgi:#ffffff2b;color-scheme:dark}
+html,body{background:var(--zemin)}body{font-family:Nunito,system-ui,sans-serif;min-height:100vh;background:linear-gradient(#2c2438,#5a3f4c 260px,#2a2029 420px,#181319 600px) no-repeat,#181319}
+h1,h2,#giris h1,header h1,#panel:before{font-family:'Patrick Hand',cursive;color:var(--yazi);letter-spacing:0}
+header{background:#2c2438ee}#durt,.ikincil,article button,#alt button[aria-current]{color:var(--yazi)}
+.hos{background:linear-gradient(160deg,#85697a,#6d5262 55%,#3c2d3c);border:1px solid var(--cizgi)}.hos small,.hos p{color:#f6e6f1}
+.hizli{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:26px}
+.hizli button{margin:0;padding:14px 4px;min-height:84px;background:var(--lila);border-color:var(--cizgi);border-radius:20px;font-size:.8rem}.hizli span{display:block;font-size:1.5rem}
+#alt{background:#2b2330f2;border-radius:28px 28px 0 0}
+#arti{left:50%;right:auto;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 40px);box-shadow:0 0 18px #c98fc066}
+#alt .orta{flex:0 0 68px}
+
+#giris{max-width:none;min-height:100vh;min-height:100dvh;margin:0;padding:calc(env(safe-area-inset-top) + 9vh) 28px calc(env(safe-area-inset-bottom) + 28px);display:flex;flex-direction:column;background:linear-gradient(#0000 45%,#181319 78%),radial-gradient(circle at 68% 47%,#ffd2a3 0 22px,#ffb98a55 23px,#0000 90px),linear-gradient(#2c2438,#7b5262 34%,#d28d78 48%,#4a3450 48.3%,#181319)}
+#giris:before{display:none}
+#giris svg{width:96px;height:96px;margin:0 auto;fill:none;stroke:#f6d9ee;stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+#giris h1{font-size:3rem;line-height:1.05;margin-top:6px}
+#giris p{margin:10px 0 auto;color:#f6e6f1;opacity:.85}
+#giris input,#giris button{width:100%;max-width:360px;margin:12px auto 0;height:54px;border-radius:27px}
+#giris input{background:#ffffff17;border-color:#ffffff38;backdrop-filter:blur(12px);padding:0 22px}
+#giris button{box-shadow:0 0 22px #c98fc055;font-weight:700}
+
+#kapak{position:fixed;inset:0;z-index:20;background:#24102f;color:#fff3e6;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;animation:kapan .5s 4.5s forwards}
+#kapak svg{width:100%;max-width:480px;fill:none;stroke-width:7;stroke-linecap:round}
+#kapak path{stroke-dasharray:1;stroke-dashoffset:1;animation:ciz 2.6s .2s cubic-bezier(.6,0,.2,1) forwards}
+#kapak circle{fill:#ffd166;transform-origin:195px 160px;opacity:0;animation:dugum .6s 2.7s forwards}
+#kapak h1{font-size:3.6rem;line-height:1;color:#fff3e6;opacity:0;animation:belir .8s 2.6s forwards}
+#kapak h1 b{color:#ff6b6b}
+#kapak i{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 48px);width:140px;height:4px;border-radius:2px;background:linear-gradient(90deg,#ff6b6b,#ffd166);transform-origin:left;animation:dol 4.5s linear both}
+@keyframes ciz{to{stroke-dashoffset:0}}
+@keyframes dugum{from{opacity:0;transform:scale(0)}70%{opacity:1;transform:scale(1.8)}to{opacity:1;transform:scale(1)}}
+@keyframes belir{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes dol{from{transform:scaleX(0)}}
+@keyframes kapan{to{opacity:0;visibility:hidden}}
+#giris{background:radial-gradient(circle at 100% 0,#ff6b6b 0 90px,#0000 91px),radial-gradient(circle at 0 100%,#ffd166 0 70px,#0000 71px),#24102f}
+#giris svg{stroke:#ff6b6b;stroke-width:1.4}
+#giris button{background:#ff6b6b;border-color:#ff6b6b;color:#24102f;box-shadow:none}
 </style>
 </head>
 <body>
+<div id="kapak" aria-label="Bir Elim Sende açılıyor">
+<svg viewBox="0 0 390 320" aria-hidden="true">
+<path pathLength="1" stroke="#ff6b6b" d="M-10 40C90 30 40 250 130 230S150 190 195 250C120 200 80 150 100 105S175 75 195 160"/>
+<path pathLength="1" stroke="#ffd166" d="M400 290C300 310 360 210 290 215S240 230 195 250C270 200 310 150 290 105S215 75 195 160"/>
+<circle cx="195" cy="160" r="11"/>
+</svg>
+<h1>Bir Elim<br><b>Sende</b></h1><i></i>
+</div>
 <form id="giris" hidden>
-  <h1>Biz</h1>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 19C5 15 2 11 3 7c1-4 7-4 8 1 1-6 10-7 10-1 0 6-7 11-15 12M11 8c-1 2 0 5 1 4"/></svg>
+  <h1>Bir Elim<br>Sende ♡</h1>
+  <p>Uzakta olsan da elim sende.</p>
   <input id="mail" type="email" placeholder="E-posta" autocomplete="username" required>
   <input id="sifre" type="password" placeholder="Şifre" autocomplete="current-password" required>
   <button>Giriş yap</button>
 </form>
 <div id="ev" hidden>
   <header>
-    <div><h1 id="baslik">Biz</h1><small id="sayfa">Anlar</small></div>
+    <div><h1 id="baslik">Bir Elim Sende</h1><small id="sayfa">Anlar</small></div>
     <button id="durt" type="button">Dürt 👉</button>
   </header>
   <main>
     <p id="haber" role="status"></p>
-    <section data-sekme="akis"><div class="hos"><small id="bugun"></small><h2>İyi ki aynı hikâyedeyiz.</h2><p>Küçük anlar, güzel hatıralar.</p></div><div class="bolum"><h2>Son anlar</h2><span>Birlikte biriktirdiklerimiz</span></div><div id="liste"></div></section>
+    <section data-sekme="akis"><div class="hos"><small id="bugun"></small><h2>İyi ki aynı hikâyedeyiz.</h2><p>Küçük anlar, güzel hatıralar.</p></div><div class="bolum"><h2>Hızlı Erişim</h2></div><div class="hizli"><button type="button" data-git="sohbet"><span>💬</span>Sohbet</button><button type="button" data-git="galeri"><span>🖼️</span>Galeri</button><button type="button" data-git="takvim"><span>📅</span>Takvim</button><button type="button" data-git="dilek"><span>🎁</span>Dilek Kutusu</button><button type="button" data-git="dikkat"><span>📍</span>Planlarım</button><button type="button" data-git="gunluk"><span>📖</span>Günlük</button></div><div class="bolum" id="anilar"><h2>Son Anılar</h2><span>Birlikte biriktirdiklerimiz</span></div><div id="liste"></div></section>
     <section data-sekme="takvim" hidden><p class="bos">📅 Önemli günleriniz yakında burada.</p></section>
     <section data-sekme="sohbet" hidden><p class="bos">💬 Sohbet yakında burada.</p></section>
     <section data-sekme="dilek" hidden><p class="bos">🎁 Dilek kutunuz yakında burada.</p></section>
-    <section data-sekme="dikkat" hidden><p class="bos">📌 Dikkat edilmesi gerekenler yakında burada.</p></section>
+    <section data-sekme="dikkat" hidden><p class="bos">📍 Planlarınız yakında burada.</p></section>
+    <section data-sekme="gunluk" hidden><p class="bos">📖 Günlük yakında burada.</p></section>
     <section data-sekme="ayarlar" hidden>
       <form id="profil">
         <h2>Adın</h2>
@@ -85,7 +133,7 @@ article{margin-top:16px;border:1px solid var(--cizgi);padding:12px;box-shadow:0 
       <p class="bos" id="kim"></p>
     </section>
   </main>
-  <nav id="alt" aria-label="Ana gezinme"><button type="button" data-git="akis" aria-current="page"><span>⌂</span>Anlar</button><button type="button" data-git="takvim"><span>▦</span>Takvim</button><button type="button" data-git="sohbet"><span>☏</span>Sohbet</button><button type="button" data-git="dilek"><span>☆</span>Dilekler</button><button type="button" data-git="ayarlar"><span>⚙</span>Ayarlar</button></nav><button id="arti" type="button" aria-label="Fotoğraf veya video paylaş">+</button>
+  <nav id="alt" aria-label="Ana gezinme"><button type="button" data-git="akis"><span>⌂</span>Ana Sayfa</button><button type="button" data-git="sohbet"><span>💬</span>Sohbet</button><i class="orta"></i><button type="button" data-git="takvim"><span>📅</span>Takvim</button><button type="button" data-git="ayarlar"><span>⚙</span>Ayarlar</button></nav><button id="arti" type="button" aria-label="Fotoğraf veya video paylaş">+</button>
   <form id="paylas" hidden>
     <div id="panel">
       <input id="dosya" type="file" accept="image/*,video/*" required aria-label="Fotoğraf veya video">
@@ -267,11 +315,13 @@ async function profilleriYukle() {
   if (error || !benimId) return;
   $('ad').value = data.find(p => p.id === benimId)?.ad || '';
   onunAdi = data.find(p => p.id !== benimId)?.ad || '';
-  $('baslik').textContent = onunAdi || 'Biz';
+  $('baslik').textContent = onunAdi || 'Bir Elim Sende';
 }
 
 function sekmeAc(ad) {
-  $('sayfa').textContent = document.querySelector(`[data-git="${ad}"]`).textContent.replace(/^\S+ /, '');
+  if (ad === 'galeri') { sekmeAc('akis'); $('anilar').scrollIntoView({ behavior: 'smooth' }); return; }
+  $('sayfa').textContent = { akis: 'Ana Sayfa', sohbet: 'Sohbet', takvim: 'Takvim', dilek: 'Dilek Kutusu', dikkat: 'Planlarım', gunluk: 'Günlük', ayarlar: 'Ayarlar' }[ad];
+  window.scrollTo(0, 0);
   document.querySelectorAll('[data-sekme]').forEach(b => b.hidden = b.dataset.sekme !== ad);
   document.querySelectorAll('[data-git]').forEach(d =>
     d.dataset.git === ad ? d.setAttribute('aria-current', 'page') : d.removeAttribute('aria-current'));
@@ -288,7 +338,7 @@ function dinle(id) {
   $('liste').replaceChildren();
   if (!id) return;
   onunAdi = '';
-  $('baslik').textContent = 'Biz';
+  $('baslik').textContent = 'Bir Elim Sende';
   sekmeAc('akis');
   profilleriYukle().then(durumlariYukle);
   bildirimKontrol();
